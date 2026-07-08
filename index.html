@@ -76,7 +76,7 @@
   .header {
     background: var(--navy);
     color: var(--mint);
-    padding: var(--space-6);
+    padding: 40px var(--space-6) 36px;
     position: relative;
     overflow: hidden;
   }
@@ -125,7 +125,7 @@
     height: 40px;
     background: rgba(224, 238, 231, 0.2);
   }
-  .header-info { flex: 1; min-width: 200px; }
+  .header-info { min-width: 160px; }
   .header-eyebrow {
     font-size: 10px;
     letter-spacing: 0.18em;
@@ -203,10 +203,13 @@
     font-family: 'Montserrat', sans-serif;
     font-size: 13px;
     font-weight: 600;
-    color: var(--navy);
-    margin-bottom: var(--space-4);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--navy-50);
+    color: white;
+    background: var(--navy);
+    margin: calc(-1 * (var(--space-5) + 1px)) calc(-1 * (var(--space-5) + 1px)) var(--space-4) calc(-1 * (var(--space-5) + 1px));
+    padding: 16px var(--space-5);
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+    border-bottom: none;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -217,7 +220,7 @@
     content: '';
     width: 3px;
     height: 14px;
-    background: var(--teal-deep);
+    background: var(--sage);
     border-radius: 2px;
     flex-shrink: 0;
   }
@@ -631,6 +634,15 @@
     padding: 3px 10px;
     border-radius: var(--radius-pill);
   }
+  .meeting-summary-title {
+    font-size: 13px;
+    color: var(--navy-700);
+    flex: 1;
+    min-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .meeting-notes {
     font-size: 13px;
     color: var(--navy-700);
@@ -683,65 +695,7 @@
   }
   .save-indicator.show { opacity: 1; }
 
-  /* ============= HERO CLIENTE (logo + nome da empresa) ============= */
-  .client-hero {
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-    margin-bottom: var(--space-5);
-    background: white;
-    box-shadow: var(--elev-2);
-    border: 1px solid rgba(1, 30, 60, 0.06);
-  }
-  .client-hero-banner {
-    background: linear-gradient(135deg, var(--navy) 0%, var(--blue-deep) 100%);
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-  }
-  .client-hero-banner::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 88% 0%, rgba(224, 238, 231, 0.22), transparent 55%);
-  }
-  .client-hero-banner-pattern {
-    position: absolute;
-    right: -10px;
-    bottom: -26px;
-    width: 440px;
-    height: 210px;
-    opacity: 0.9;
-    pointer-events: none;
-  }
-  .client-hero-main {
-    display: flex;
-    align-items: center;
-    gap: var(--space-5);
-    padding: 28px var(--space-6);
-    position: relative;
-    z-index: 2;
-    width: 100%;
-  }
-  .client-hero-logo-col {
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    width: 116px;
-  }
-  .logo-preview-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; }
-  .client-hero-logo-col .logo-preview {
-    width: 100%;
-    height: 100%;
-    border-radius: var(--radius-lg);
-    background: white;
-    box-shadow: var(--elev-3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    padding: 10px;
-  }
+  /* ============= HERO CLIENTE (logo + nome da empresa, agora no cabeçalho) ============= */
   .logo-edit-actions {
     position: absolute;
     bottom: 6px;
@@ -766,14 +720,8 @@
   .logo-edit-btn:hover { background: var(--navy); }
   .logo-remove-btn { background: white; color: var(--danger); border-color: #f5c6c6; }
   .logo-remove-btn:hover { background: #fef2f2; }
-  .hero-client-names-block {
-    margin-top: 0;
-    padding: 18px var(--space-6) var(--space-6);
-    border-top: 1px solid var(--navy-50);
-  }
   .logo-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .logo-preview .placeholder { color: var(--navy-300); font-size: 9px; text-align: center; letter-spacing: 0.05em; line-height: 1.5; font-weight: 500; }
-  .client-hero-name-block { flex: 1; min-width: 220px; }
   input.company-name-input {
     border: none;
     background: transparent;
@@ -791,24 +739,6 @@
   input.company-name-input::placeholder { color: rgba(255, 255, 255, 0.45); font-weight: 500; font-style: italic; }
   body:not(.role-viewer) input.company-name-input:hover { border-bottom-color: rgba(255, 255, 255, 0.3); }
   input.company-name-input:focus { outline: none; border-bottom-color: var(--sage); box-shadow: none; }
-  .client-hero-footer {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 10px var(--space-6) 14px;
-  }
-  .hero-date-label { font-size: 11px; color: var(--navy-300); font-weight: 500; }
-  input.hero-date-input {
-    border: none;
-    background: transparent;
-    font-size: 12px;
-    color: var(--navy-300);
-    font-weight: 500;
-    padding: 0;
-    border-radius: 0;
-    max-width: 120px;
-  }
-  input.hero-date-input:focus { outline: none; box-shadow: none; color: var(--navy); }
   .hero-section-label {
     display: block;
     font-size: 11px;
@@ -818,10 +748,42 @@
     letter-spacing: 0.12em;
     margin-bottom: 14px;
   }
-  @media (max-width: 640px) {
-    .client-hero-main { flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: 20px; }
-    .client-hero-logo-col { width: 84px; }
-    input.company-name-input { font-size: 24px; }
+
+  /* ============= BLOCO CLIENTE NO CABEÇALHO (logo + nome do cliente) ============= */
+  .header-client {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .header-client-logo-wrap { position: relative; flex-shrink: 0; }
+  .header-client-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: var(--radius-md);
+    background: white;
+    box-shadow: var(--elev-2);
+    padding: 6px;
+  }
+  .header-client-logo .placeholder { font-size: 8px; }
+  .header-client-logo-wrap .logo-edit-actions { bottom: -6px; right: -6px; gap: 3px; }
+  .header-client-logo-wrap .logo-edit-btn,
+  .header-client-logo-wrap .logo-remove-btn {
+    width: 17px;
+    height: 17px;
+    font-size: 9px;
+    border-width: 1px;
+  }
+  input.header-company-name-input {
+    font-size: 25px;
+    padding: 0;
+    width: auto;
+    min-width: 140px;
+    max-width: 280px;
+    color: var(--mint);
+  }
+  @media (max-width: 900px) {
+    .header-client { order: 3; width: 100%; margin-top: var(--space-3); }
+    .header-divider:last-of-type { display: none; }
   }
 
   /* ============= SEÇÃO · ÍCONE DE CARTÃO (área inicial) ============= */
@@ -832,10 +794,22 @@
     font-family: 'Montserrat', sans-serif;
     font-size: 15px;
     font-weight: 600;
+    color: white;
+    background: var(--navy);
+    margin: calc(-1 * (var(--space-5) + 1px)) calc(-1 * (var(--space-5) + 1px)) var(--space-4) calc(-1 * (var(--space-5) + 1px));
+    padding: 16px var(--space-5);
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+    border-bottom: none;
+  }
+  .card-icon-title .btn-primary {
+    background: white;
     color: var(--navy);
-    margin-bottom: var(--space-4);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--navy-50);
+  }
+  .card-icon-title .btn-primary:hover {
+    background: var(--mint-50);
+    color: var(--navy);
+    box-shadow: none;
   }
   .card-icon-chip {
     width: 30px;
@@ -1043,9 +1017,13 @@
   /* ============= FILTROS (lista suspensa) ============= */
   .filter-row {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+    background: var(--navy-50);
+    border: 1px solid var(--navy-100);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
   }
   .filter-field label {
     display: block;
@@ -1239,11 +1217,6 @@
     box-shadow: none;
     padding: 2px 0;
   }
-  body.role-viewer .hero-date-input[readonly] {
-    cursor: default;
-    box-shadow: none;
-  }
-
   .header-actions {
     margin-left: auto;
     display: flex;
@@ -1371,6 +1344,20 @@
       <span class="header-eyebrow">Consultoria em Negócios</span>
       <h1 id="projectTitle">Área do Cliente</h1>
     </div>
+    <div class="header-divider"></div>
+    <div class="header-client">
+      <div class="header-client-logo-wrap">
+        <div class="logo-preview header-client-logo" id="logoPreview">
+          <div class="placeholder">Logo</div>
+        </div>
+        <div class="logo-edit-actions admin-only">
+          <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+          <button class="logo-edit-btn" onclick="document.getElementById('logoInput').click()" title="Enviar logo (PNG, JPG ou SVG, máx. 2MB)">✎</button>
+          <button class="logo-remove-btn" id="removeLogoBtn" onclick="removeLogo()" title="Remover logo" style="display:none;">×</button>
+        </div>
+      </div>
+      <input type="text" id="companyName" class="company-name-input header-company-name-input" placeholder="Nome do cliente">
+    </div>
     <div class="header-actions">
       <button class="save-file-btn" onclick="saveToFile('full')" title="Baixa uma cópia deste HTML com todos os dados e login de admin">Salvar</button>
       <button class="save-file-btn save-file-btn-secondary" onclick="saveToFile('viewer')" title="Baixa uma cópia travada em modo visualização para enviar ao cliente">Para cliente</button>
@@ -1392,39 +1379,9 @@
 
   <!-- ÁREA INICIAL -->
   <div class="tab-content active" id="tab-inicio">
-    <div class="client-hero">
-      <div class="client-hero-banner">
-        <svg class="client-hero-banner-pattern" viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" fill="none">
-          <path d="M0 175 L40 122 L72 148 L112 88 L152 130 L192 66 L232 124 L272 82 L312 138 L352 96 L440 150 L440 210 L0 210 Z" fill="#E0EEE7" fill-opacity="0.14"/>
-          <path d="M0 196 L38 158 L78 180 L118 132 L158 168 L198 116 L238 162 L278 124 L318 172 L358 140 L440 178" stroke="#E0EEE7" stroke-width="1.5" stroke-opacity="0.32"/>
-        </svg>
-        <div class="client-hero-main">
-          <div class="client-hero-logo-col">
-            <div class="logo-preview-wrap">
-              <div class="logo-preview" id="logoPreview">
-                <div class="placeholder">Logo<br>do Cliente</div>
-              </div>
-              <div class="logo-edit-actions admin-only">
-                <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
-                <button class="logo-edit-btn" onclick="document.getElementById('logoInput').click()" title="Enviar logo (PNG, JPG ou SVG, máx. 2MB)">✎</button>
-                <button class="logo-remove-btn" id="removeLogoBtn" onclick="removeLogo()" title="Remover logo" style="display:none;">×</button>
-              </div>
-            </div>
-          </div>
-          <div class="client-hero-name-block">
-            <input type="text" id="companyName" class="company-name-input" placeholder="Digite o nome da empresa">
-          </div>
-        </div>
-      </div>
-      <div class="client-hero-footer">
-        <span class="hero-date-label">Início do projeto:</span>
-        <input type="date" id="projectStart" class="hero-date-input">
-      </div>
-    </div>
-
-    <div class="grid-2" style="align-items:start;">
+    <div class="grid-2" style="align-items:start; grid-template-columns: 360px 1fr;">
       <div class="card">
-        <div class="card-icon-title" style="margin-bottom: 20px; justify-content: space-between;">
+        <div class="card-icon-title" style="margin-bottom: 20px; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
           <span style="display:flex; align-items:center; gap:12px;">
             <span class="card-icon-chip">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
@@ -1680,7 +1637,7 @@
         <button class="btn btn-secondary btn-sm admin-only" onclick="addStage()">+ Etapa</button>
       </h4>
       <div id="stagesList"></div>
-      <p style="font-size:11px;color:#64748b;margin-top:6px;">Marque o checkbox para concluir a etapa. Preencha nome, responsável e prazo.</p>
+      <p class="admin-only" style="font-size:11px;color:#64748b;margin-top:6px;">Marque o checkbox para concluir a etapa. Preencha nome, responsável e prazo.</p>
     </div>
 
     <div class="modal-actions">
@@ -2074,9 +2031,6 @@ function renderClientInfo() {
   const companyNameEl = document.getElementById('companyName');
   if (document.activeElement !== companyNameEl) companyNameEl.value = data.companyName || '';
 
-  // Data de início
-  document.getElementById('projectStart').value = data.projectStart || '';
-
   // Título do cabeçalho: fixo, não exibe nome do cliente
   document.getElementById('projectTitle').textContent = 'Área do Cliente';
 
@@ -2128,19 +2082,6 @@ async function removeLogo() {
   }
 }
 
-document.getElementById('projectStart').addEventListener('change', async e => {
-  if (!isAdmin()) { e.target.value = data.projectStart || ''; return; }
-  const value = e.target.value;
-  try {
-    await apiPost('saveInfo', { projectStart: value });
-    data.projectStart = value;
-    renderClientInfo();
-    showSaved();
-  } catch (err) {
-    alert('Não foi possível salvar: ' + err.message);
-    e.target.value = data.projectStart || '';
-  }
-});
 document.getElementById('companyName').addEventListener('change', async e => {
   if (!isAdmin()) { e.target.value = data.companyName || ''; return; }
   const value = e.target.value.trim();
@@ -2995,6 +2936,7 @@ function renderMeetings() {
       <div class="meeting-summary">
         <span class="meeting-summary-date">${formatDate(m.date)}</span>
         ${m.time ? `<span class="meeting-summary-time">${escapeHtml(m.time)}</span>` : ''}
+        <span class="meeting-summary-title">${escapeHtml(m.title || '')}</span>
         <span class="status-badge status-${m.status || 'agendada'}">${(m.status || 'agendada').toUpperCase()}</span>
       </div>
     </div>
@@ -3042,6 +2984,12 @@ function setMeetingModalReadOnly(readOnly) {
     const el = document.getElementById(id);
     if (el) el.disabled = readOnly;
   });
+  const notesEl = document.getElementById('meetingNotes');
+  if (notesEl) {
+    notesEl.placeholder = readOnly
+      ? 'Nenhum encaminhamento registrado.'
+      : 'Ex: 1. João envia proposta até sexta\n2. Maria valida com jurídico\n3. Próxima reunião: 15/07';
+  }
 }
 
 async function saveMeeting() {
