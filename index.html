@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Login com Google (Google Identity Services) -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -1259,6 +1261,7 @@
     line-height: 1.5;
   }
   .login-input-wrap { margin-bottom: var(--space-4); }
+  .google-signin-wrap { display: flex; justify-content: center; min-height: 44px; }
   .login-error {
     color: var(--danger);
     font-size: 12px;
@@ -1389,12 +1392,11 @@
       <div class="login-brand-eyebrow">Consultoria em Negócios</div>
     </div>
     <div class="login-title">Área do Cliente</div>
-    <p class="login-subtitle">Informe a senha de acesso para continuar</p>
+    <p class="login-subtitle">Entre com sua conta Google autorizada para continuar</p>
     <div class="login-input-wrap">
-      <input type="password" id="loginPassword" placeholder="Senha de acesso" autofocus onkeypress="if(event.key==='Enter') handleLogin()">
+      <div id="googleSignInButton" class="google-signin-wrap"></div>
       <div class="login-error" id="loginError"></div>
     </div>
-    <button class="btn btn-primary login-btn" onclick="handleLogin()">Entrar →</button>
   </div>
 </div>
 
@@ -1921,43 +1923,137 @@ function hideSyncError() {
   if (el) el.classList.add('hidden');
 }
 
-// ============= ROLE / LOGIN =============
-let currentRole = null; // 'admin' | 'viewer' | null
-let adminToken = '';    // senha digitada pelo admin; enviada como "token" nas gravações
+// ============= ROLE / LOGIN (Google Sign-In) =============
+let currentRole = null; // 'admin' (editor) | 'viewer' | null
+
+// ID do cliente OAuth (Google Cloud). Só contas Google conseguem entrar,
+// e apenas os e-mails autorizados abaixo recebem acesso.
+const GOOGLE_CLIENT_ID = '907316473072-mki9ggn4bk22o2q509nbddqvm68ob8d7.apps.googleusercontent.com';
+
+// E-mails com acesso de EDITOR (podem alterar/salvar dados).
+// Internamente o papel de editor é tratado como "admin".
+const EDITOR_EMAILS = [
+  'emili.effeconsultoria@gmail.com',
+  'wilson.effeconsultoria@gmail.com',
+  'angella.focusfranquias@gmail.com'
+];
+
+// E-mails com acesso de VISUALIZADOR (somente leitura).
+const VIEWER_EMAILS = [
+  'jeremias@electricservice.com.br',
+  'paulo@electricservice.com.br',
+  'eliane@electricservice.com.br',
+  'wagner.focusfranquias@gmail.com',
+  'angellagirardi1@gmail.com'
+];
+
+// Token enviado ao backend (Apps Script) nas gravações. O backend continua
+// exigindo esse token para aceitar escritas; ele é aplicado automaticamente
+// quando um editor autorizado entra, sem precisar digitar senha.
+const BACKEND_WRITE_TOKEN = 'nortmont';
+let adminToken = '';
 
 const LOGIN_LOGO_SRC = document.querySelector('.header-logo-img').src;
 document.getElementById('loginLogo').src = LOGIN_LOGO_SRC;
 
-function handleLogin() {
-  const pw = document.getElementById('loginPassword').value.trim().toLowerCase();
+// Decodifica o payload de um JWT (ID token do Google) para ler o e-mail.
+function decodeJwtPayload(token) {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const json = decodeURIComponent(atob(base64).split('').map(function (c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(json);
+  } catch (e) {
+    return null;
+  }
+}
+
+// Callback chamado pelo Google após o usuário escolher a conta.
+function handleGoogleCredential(response) {
   const err = document.getElementById('loginError');
-  if (pw === 'nortmont') {
+  const payload = response && response.credential ? decodeJwtPayload(response.credential) : null;
+
+  if (!payload || !payload.email) {
+    err.textContent = 'Não foi possível ler a conta Google. Tente novamente.';
+    return;
+  }
+  if (payload.email_verified === false) {
+    err.textContent = 'Esta conta Google não está verificada.';
+    return;
+  }
+
+  const email = String(payload.email).trim().toLowerCase();
+
+  if (EDITOR_EMAILS.includes(email)) {
     currentRole = 'admin';
-    adminToken = pw;
+    adminToken = BACKEND_WRITE_TOKEN;
     document.body.classList.remove('role-viewer');
-  } else if (pw === 'cliente') {
+  } else if (VIEWER_EMAILS.includes(email)) {
     currentRole = 'viewer';
     adminToken = '';
     document.body.classList.add('role-viewer');
   } else {
-    err.textContent = 'Senha inválida. Tente novamente.';
-    document.getElementById('loginPassword').value = '';
+    currentRole = null;
+    adminToken = '';
+    err.textContent = 'A conta ' + email + ' não tem acesso a esta área.';
     return;
   }
+
   err.textContent = '';
   document.getElementById('loginOverlay').classList.add('hidden');
   applyRoleUI();
   loadData();
 }
 
+// Inicializa o botão do Google. Chamado após a biblioteca carregar.
+function initGoogleSignIn() {
+  if (!window.google || !google.accounts || !google.accounts.id) return false;
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential,
+    auto_select: false
+  });
+  const btn = document.getElementById('googleSignInButton');
+  if (btn) {
+    btn.innerHTML = '';
+    google.accounts.id.renderButton(btn, {
+      theme: 'filled_blue',
+      size: 'large',
+      shape: 'pill',
+      text: 'signin_with',
+      logo_alignment: 'center',
+      locale: 'pt-BR'
+    });
+  }
+  return true;
+}
+
+// A biblioteca é carregada de forma assíncrona; tenta inicializar até estar pronta.
+function waitForGoogleAndInit(attempts) {
+  attempts = attempts || 0;
+  if (initGoogleSignIn()) return;
+  if (attempts > 40) {
+    const err = document.getElementById('loginError');
+    if (err) err.textContent = 'Não foi possível carregar o login do Google. Verifique sua conexão.';
+    return;
+  }
+  setTimeout(function () { waitForGoogleAndInit(attempts + 1); }, 250);
+}
+
 function handleLogout() {
   currentRole = null;
   adminToken = '';
   document.body.classList.remove('role-viewer');
-  document.getElementById('loginPassword').value = '';
   document.getElementById('loginError').textContent = '';
+  try {
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.disableAutoSelect();
+    }
+  } catch (e) { /* ignora */ }
   document.getElementById('loginOverlay').classList.remove('hidden');
-  document.getElementById('loginPassword').focus();
+  waitForGoogleAndInit();
 }
 
 function isAdmin() { return currentRole === 'admin'; }
@@ -3206,8 +3302,8 @@ function renderAll() {
     applyRoleUI();
     await loadData();
   } else {
-    // Fluxo normal: aguarda login antes de carregar dados
-    document.getElementById('loginPassword').focus();
+    // Fluxo normal: aguarda o login com Google antes de carregar dados
+    waitForGoogleAndInit();
   }
 })();
 </script>
